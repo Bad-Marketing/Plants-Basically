@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Plants Basically — Amazon Q3 Strategy</title>
+<link rel="icon" href="favicon.ico">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;700;900&family=Barlow:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+  :root{--black:#0a0a0a;--red:#cc1100;--red-dark:#8a0b00;--white:#ffffff;--grey:#8a8a8a;--light-grey:#e5e5e5;--charcoal:#1a1a1a;--off-white:#f4f4f2;}
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+  html{scroll-behavior:smooth;}
+  body{font-family:'Barlow',sans-serif;background:var(--off-white);color:var(--black);overflow-x:hidden;}
+
+  /* NAV */
+  nav{position:fixed;top:0;left:0;right:0;z-index:100;background:var(--black);border-bottom:2px solid var(--red);height:60px;padding:0 2rem;display:flex;align-items:center;justify-content:space-between;}
+  .nav-brand{font-family:'Barlow Condensed',sans-serif;font-size:1.3rem;font-weight:900;color:#fff;letter-spacing:.08em;white-space:nowrap;}
+  .nav-brand span{color:var(--red);}
+  .nav-links{display:flex;align-items:center;}
+  .nav-links a{padding:0 .85rem;line-height:60px;font-family:'Barlow Condensed',sans-serif;font-size:.82rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--white);text-decoration:none;transition:color .2s;white-space:nowrap;}
+  .nav-links a:hover{color:var(--red);}
+  .hamburger{display:none;flex-direction:column;justify-content:center;gap:5px;background:none;border:none;cursor:pointer;padding:4px;width:36px;height:36px;}
+  .hamburger span{display:block;width:22px;height:2px;background:#fff;transition:all .3s;}
+
+  /* MOBILE NAV */
+  .nav-mobile{display:none;position:fixed;top:60px;left:0;right:0;z-index:99;background:var(--black);border-bottom:2px solid var(--red);max-height:calc(100vh - 60px);overflow-y:auto;}
+  .nav-mobile.open{display:block;}
+  .nav-mobile a{display:block;padding:.8rem 1.5rem;font-family:'Barlow Condensed',sans-serif;font-size:.9rem;font-weight:700;letter-spacing:.08em;color:var(--grey);text-decoration:none;text-transform:uppercase;border-bottom:1px solid #1a1a1a;transition:color .2s;}
+  .nav-mobile a:hover{color:var(--red);}
+
+  /* PROGRESS BAR */
+  #progress{position:fixed;top:60px;left:0;right:0;z-index:99;height:3px;background:var(--red);transform-origin:left;transform:scaleX(0);transition:transform .1s linear;}
+
+  /* COVER */
+  #cover{min-height:100vh;background:var(--black);display:grid;place-items:center;padding:6rem 2rem 4rem;position:relative;overflow:hidden;}
+  #cover::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 20% 50%,rgba(204,17,0,0.08) 0%,transparent 60%);pointer-events:none;}
+  .cover-inner{max-width:1200px;width:100%;}
+  .cover-title{font-family:'Barlow Condensed',sans-serif;font-weight:900;line-height:.9;text-transform:uppercase;}
+  .cover-title .line-white{font-size:clamp(3rem,11vw,11rem);color:var(--white);display:block;}
+  .cover-title .line-red{font-size:clamp(3rem,11vw,11rem);color:var(--red);display:block;}
+  .cover-rule{width:100%;height:2px;background:var(--red);margin:2rem 0;transform:scaleX(0);transform-origin:left;animation:ruleIn .8s .6s cubic-bezier(.16,1,.3,1) forwards;}
+  @keyframes ruleIn{to{transform:scaleX(1);}}
+  .cover-tagline{font-size:1rem;color:var(--grey);font-style:italic;margin-bottom:3rem;}
+  .cover-byline{font-family:'Barlow Condensed',sans-serif;font-size:.72rem;font-weight:600;letter-spacing:.15em;color:#444;text-transform:uppercase;}
+  .fade-up{opacity:0;transform:translateY(24px);animation:fadeUp .7s cubic-bezier(.16,1,.3,1) forwards;}
+  @keyframes fadeUp{to{opacity:1;transform:none;}}
+  .cover-title{animation-delay:.2s;}.cover-tagline{animation-delay:.7s;}.cover-byline{animation-delay:.9s;}
+
+  /* SECTIONS */
+  .content{max-width:1200px;margin:0 auto;padding:0 3rem;}
+  .section{padding:5rem 0 2rem;opacity:0;transform:translateY(32px);transition:opacity .6s ease,transform .6s ease;}
+  .section.visible{opacity:1;transform:none;}
+  .section-header{background:var(--black);padding:1rem 1.5rem;display:flex;align-items:baseline;gap:.75rem;margin-bottom:2rem;}
+  .section-num{font-family:'Barlow Condensed',sans-serif;font-size:1.3rem;font-weight:900;color:var(--red);}
+  .section-title{font-family:'Barlow Condensed',sans-serif;font-size:2rem;font-weight:900;letter-spacing:.05em;color:var(--white);text-transform:uppercase;}
+  .section-title .accent-red{color:var(--red);}
+  .sub-heading{font-family:'Barlow Condensed',sans-serif;font-size:1.2rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--black);border-left:4px solid var(--red);padding-left:.75rem;margin:2rem 0 .85rem;}
+  .red-label{font-family:'Barlow Condensed',sans-serif;font-size:1.05rem;font-weight:700;letter-spacing:.15em;color:var(--red);text-transform:uppercase;margin:1.5rem 0 .5rem;}
+  p{font-size:1.05rem;line-height:1.7;color:#222;margin-bottom:.85rem;}
+  .callout{background:var(--charcoal);border-left:4px solid var(--red);padding:1rem 1.25rem;margin:1.5rem 0;}
+  .callout p{color:var(--white);font-style:italic;margin:0;font-size:1.05rem;line-height:1.7;}
+  .bullet-list{list-style:none;margin:.5rem 0 1rem 0;}
+  .bullet-list li{font-size:1rem;line-height:1.65;color:#222;padding:.25rem 0 .25rem 1.4rem;position:relative;}
+  .bullet-list li::before{content:'–';position:absolute;left:0;color:var(--red);font-weight:700;}
+  .sub-bullet-list{list-style:none;margin:.35rem 0 .35rem 1.5rem;}
+  .sub-bullet-list li{font-size:.95rem;line-height:1.6;color:#444;padding:.2rem 0 .2rem 1.2rem;position:relative;}
+  .sub-bullet-list li::before{content:'›';position:absolute;left:0;color:var(--grey);font-weight:700;}
+
+  /* PHASE BOX */
+  .phase-box{display:flex;gap:1.25rem;background:var(--charcoal);padding:1.25rem 1.5rem;margin:1.25rem 0;border-left:4px solid var(--red);}
+  .phase-num-wrap{flex-shrink:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;}
+  .phase-badge{width:46px;height:46px;border-radius:50%;background:var(--red);color:#fff;font-family:'Barlow Condensed',sans-serif;font-weight:900;font-size:1.2rem;display:flex;align-items:center;justify-content:center;}
+  .phase-content{flex:1;}
+  .phase-title{font-family:'Barlow Condensed',sans-serif;font-size:1.15rem;font-weight:900;letter-spacing:.05em;color:#fff;text-transform:uppercase;margin-bottom:.5rem;}
+  .phase-content p{color:#ccc;font-size:.97rem;margin-bottom:.6rem;}
+  .phase-content .bullet-list li{color:#ccc;font-size:.97rem;}
+  .phase-content .bullet-list li::before{color:var(--red);}
+
+  /* INSIGHT TABLE */
+  .insight-table{width:100%;border-collapse:collapse;margin:1.5rem 0;}
+  .insight-table tr{border-bottom:1px solid var(--light-grey);}
+  .insight-table td{padding:.9rem 1rem;font-size:1rem;vertical-align:top;}
+  .insight-table td:first-child{background:var(--charcoal);width:25%;font-family:'Barlow Condensed',sans-serif;font-size:.82rem;font-weight:700;letter-spacing:.12em;color:var(--red);text-transform:uppercase;line-height:1.4;}
+  .insight-table td:last-child{background:var(--white);color:#222;line-height:1.6;}
+
+  /* COMMENTS */
+  .section-comment-btn{display:inline-flex;align-items:center;gap:.4rem;margin-top:1.5rem;background:transparent;border:1.5px solid var(--light-grey);padding:.45rem .9rem;cursor:pointer;font-family:'Barlow Condensed',sans-serif;font-size:.88rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--grey);transition:all .2s;}
+  .section-comment-btn:hover{border-color:var(--red);color:var(--red);}
+  .section-comment-btn .cb-count{background:var(--red);color:#fff;font-size:.72rem;font-weight:700;padding:.1rem .4rem;min-width:20px;text-align:center;display:none;}
+  .section-comment-btn.has-comments .cb-count{display:inline-block;}
+  .comment-panel{display:none;border:1.5px solid var(--light-grey);background:#fff;margin-top:.75rem;}
+  .comment-panel.open{display:block;}
+  .comment-panel-inner{padding:1.25rem;}
+  .comment-thread{margin-bottom:1rem;}
+  .comment-item{border-left:3px solid var(--red);padding:.75rem 1rem;margin-bottom:.75rem;background:#fafafa;}
+  .comment-item-header{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:.25rem;margin-bottom:.35rem;}
+  .comment-item-name{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:1rem;color:var(--black);}
+  .comment-item-time{font-size:.78rem;color:var(--grey);}
+  .comment-item-text{font-size:.95rem;line-height:1.6;color:#333;}
+  .no-comments{font-size:.9rem;color:var(--grey);font-style:italic;margin-bottom:1rem;}
+  .comment-form textarea{width:100%;padding:.6rem .75rem;border:1px solid #ddd;font-family:'Barlow',sans-serif;font-size:.95rem;resize:vertical;outline:none;background:#fafafa;display:block;margin-bottom:.5rem;}
+  .comment-form-row{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap;}
+  .comment-form input[type=text]{flex:1;min-width:140px;padding:.5rem .65rem;border:1px solid #ddd;font-family:'Barlow',sans-serif;font-size:.95rem;outline:none;background:#fafafa;}
+  .comment-post-btn{background:var(--red);color:#fff;border:none;padding:.5rem 1.25rem;font-family:'Barlow Condensed',sans-serif;font-size:.9rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;white-space:nowrap;}
+  .comment-post-btn:hover{background:var(--red-dark);}
+  .comment-post-btn:disabled{opacity:.5;cursor:default;}
+  .comment-status{font-size:.82rem;color:var(--grey);margin-top:.35rem;}
+
+  /* FOOTER */
+  footer{background:var(--black);padding:4rem 3rem;display:flex;justify-content:center;align-items:center;}
+
+  /* ROADMAP TIMELINE */
+  .tl{font-family:'Barlow',sans-serif;padding:1rem 0;position:relative;}
+  .tl-spine{position:absolute;left:50%;top:0;bottom:0;width:2px;background:#e5e5e5;transform:translateX(-50%);}
+  .tl-fill{position:absolute;left:50%;top:0;width:2px;background:#cc1100;transform:translateX(-50%);height:0;transition:height 1.2s cubic-bezier(.16,1,.3,1);}
+  .tl-phase-hdr{display:flex;align-items:center;margin-bottom:1rem;position:relative;z-index:2;}
+  .tl-phase-rule{flex:1;height:1px;background:#0a0a0a;}
+  .tl-phase-pill{background:#0a0a0a;padding:.55rem 1.25rem;display:flex;align-items:baseline;gap:.4rem;flex-shrink:0;}
+  .tl-phase-num{font-family:'Barlow Condensed',sans-serif;font-size:2rem;font-weight:900;color:#cc1100;line-height:1;}
+  .tl-phase-lbl{font-family:'Barlow Condensed',sans-serif;font-size:.8rem;font-weight:700;letter-spacing:.15em;color:#8a8a8a;text-transform:uppercase;}
+  .tl-item{display:flex;align-items:flex-start;margin-bottom:.6rem;position:relative;z-index:2;}
+  .tl-item.l{justify-content:flex-start;}
+  .tl-item.r{justify-content:flex-end;}
+  .tl-half{width:calc(50% - 16px);}
+  .tl-item.l .tl-half{padding-right:1.1rem;display:flex;justify-content:flex-end;}
+  .tl-item.r .tl-half{padding-left:1.1rem;}
+  .tl-dot-wrap{position:absolute;left:50%;transform:translateX(-50%);top:10px;z-index:3;}
+  .tl-dot{width:12px;height:12px;border-radius:50%;background:#cc1100;border:2px solid #fff;box-shadow:0 0 0 2px #cc1100;margin-left:-6px;}
+  .tl-card{background:#fff;border:1px solid #e5e5e5;border-top:2px solid #cc1100;padding:.55rem .75rem;width:100%;opacity:0;transform:translateY(10px);transition:opacity .45s ease,transform .45s ease;}
+  .tl-card.in{opacity:1;transform:none;}
+  .tl-action{font-family:'Barlow Condensed',sans-serif;font-size:.95rem;font-weight:900;letter-spacing:.04em;color:#0a0a0a;text-transform:uppercase;margin-bottom:.2rem;}
+  .tl-goal{font-size:.75rem;line-height:1.35;color:#8a8a8a;font-style:italic;}
+  .tl-ph{margin-bottom:1.75rem;}
+  @media(max-width:600px){
+    .tl-spine,.tl-fill{left:10px;transform:none;}
+    .tl-item.l,.tl-item.r{justify-content:flex-start;}
+    .tl-item.l .tl-half,.tl-item.r .tl-half{width:calc(100% - 28px);padding-left:28px;padding-right:0;display:block;}
+    .tl-dot-wrap{left:4px;}
+    .tl-phase-pill{padding:.45rem 1rem;}
+    .tl-phase-num{font-size:1.6rem;}
+  }
+
+  /* RESPONSIVE */
+  @media(max-width:900px){
+    .nav-links{display:none;}
+    .hamburger{display:flex;}
+    .content{padding:0 1.25rem;}
+    nav{padding:0 1.25rem;}
+    footer{padding:3rem 1.25rem;}
+    .cover-title .line-white,.cover-title .line-red{font-size:clamp(3rem,18vw,7rem);}
+    .section-title{font-size:1.3rem;}
+    #cover{padding:5rem 1.25rem 3rem;}
+    .phase-box{flex-direction:column;gap:.75rem;}
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-brand"><span>BAD</span> MARKETING</div>
+  <div class="nav-links">
+    <a href="#s01">Overview</a>
+    <a href="#s02">Growth Area 1</a>
+    <a href="#s03">Growth Area 2</a>
+    <a href="#s04">Growth Area 3</a>
+    <a href="#s05">Roadmap</a>
+  </div>
+  <div class="hamburger" onclick="toggleMenu()" id="hbg">
+    <span></span><span></span><span></span>
+  </div>
+</nav>
+<div class="nav-mobile" id="navMobile">
+  <a href="#s01" onclick="toggleMenu()">Overview</a>
+  <a href="#s02" onclick="toggleMenu()">Growth Area 1</a>
+  <a href="#s03" onclick="toggleMenu()">Growth Area 2</a>
+  <a href="#s04" onclick="toggleMenu()">Growth Area 3</a>
+  <a href="#s05" onclick="toggleMenu()">Roadmap</a>
+</div>
+<div id="progress"></div>
+
+<!-- COVER -->
+<section id="cover">
+  <div class="cover-inner">
+    <div class="cover-title fade-up">
+      <span class="line-white">Plants</span>
+      <span class="line-red">Basically</span>
+    </div>
+    <div class="cover-rule"></div>
+    <p class="cover-tagline fade-up">Amazon Strategy | Q3 2026</p>
+    <p class="cover-byline fade-up">Prepared by BAD Marketing &nbsp;·&nbsp; Amazon Department</p>
+  </div>
+</section>
+
+<!-- S01 — STRATEGIC FOCUS & Q2 SUMMARY -->
+<div class="section" id="s01">
+  <div class="content">
+    <div class="section-header">
+      <span class="section-title">Strategic Focus &amp; Q2 Summary</span>
+    </div>
+
+    <p>Plants Basically has built a strong Amazon foundation since onboarding. The account has delivered consistent revenue growth, maintained strong conversion rate, expanded customer acquisition, and built a healthy base of recurring Subscribe &amp; Save customers. The 90-day protocol, Brand Story, Store, Premium A+, and FrontrowMD integration are now all in place and working well.</p>
+
+    <div class="callout">
+      <p>With the core Amazon ecosystem established, Q3 shifts from building the foundation to scaling it. The focus is on launching Juicy Joint Collagen, expanding non-branded customer acquisition, and increasing customer lifetime value by expanding the product catalog and long-term customer journey.</p>
+    </div>
+
+    <div class="sub-heading">Performance</div>
+    <ul class="bullet-list">
+      <li>Delivered strong revenue growth throughout Q2 while maintaining healthy profit margins.</li>
+      <li>Organic sales remain the primary revenue driver, with PPC successfully scaling to support incremental growth.</li>
+      <li>Maintained a very strong conversion rate despite increasing traffic and advertising investment.</li>
+    </ul>
+
+    <div class="sub-heading">Customer Journey</div>
+    <ul class="bullet-list">
+      <li>Customer-facing assets provide a strong foundation for education, trust and long-term product adoption.</li>
+      <li>Subscribe &amp; Save continues to grow, driving recurring revenue and long-term customer value.</li>
+    </ul>
+
+    <div class="sub-heading">Customer Acquisition</div>
+    <ul class="bullet-list">
+      <li>Branded search performance remains strong, with Plants Basically capturing the majority of branded demand.</li>
+      <li>Advertising continues to scale efficiently while supporting profitable customer acquisition.</li>
+      <li>Clear opportunity remains across high-intent non-branded mobility and joint health searches.</li>
+      <li>Advertising and Creator Connections will be the key acquisition initiatives for Q3.</li>
+    </ul>
+
+    <div class="sub-heading">Customer Experience</div>
+    <ul class="bullet-list">
+      <li>Customer satisfaction remains strong, with no significant customer experience concerns identified.</li>
+      <li>Voice of the Customer indicates a healthy customer experience with no recurring product or messaging issues.</li>
+      <li>The account is well positioned to focus on scaling.</li>
+    </ul>
+
+    <div id="comments-s01"></div>
+  </div>
+</div>
+
+<!-- S02 — GROWTH AREA 1 -->
+<div class="section" id="s02">
+  <div class="content">
+    <div class="section-header">
+      <span class="section-title"><span class="accent-red">Growth Area 1:</span> Expand the Product Catalog</span>
+    </div>
+
+    <p>Juicy Joint has built a strong foundation on Amazon. The launch of Juicy Joint Collagen is the next step in growing Plants Basically from a single-product brand into a complementary mobility portfolio.</p>
+    <p>Rather than launching Juicy Joint Collagen as a standalone product, it should be fully integrated into the existing Amazon ecosystem to create additional discovery, education and cross-selling opportunities.</p>
+
+    <div class="sub-heading">Juicy Joint Collagen Launch</div>
+
+    <div class="red-label">Product Listing</div>
+    <ul class="bullet-list">
+      <li>Build a fully optimized listing, including SEO, conversion-focused copy, Premium A+, image stack and backend optimisation.</li>
+      <li>Position Juicy Joint Collagen as the complementary structural support solution within the Plants Basically catalog.</li>
+    </ul>
+
+    <div class="red-label">Amazon Ecosystem</div>
+    <p>Integrate Juicy Joint Collagen across the existing Amazon ecosystem:</p>
+    <ul class="bullet-list">
+      <li>Brand Story</li>
+      <li>Amazon Store</li>
+      <li>Product cross-selling</li>
+      <li>Advertising</li>
+      <li>Creator Connections</li>
+    </ul>
+
+    <div class="red-label">Launch Support</div>
+    <ul class="bullet-list">
+      <li>Establish the review generation plan to support launch velocity - VINE, friends and family, etc.</li>
+      <li>Launch coordinated advertising campaigns to drive product discovery and new-to-brand acquisition.</li>
+      <li>Integrate Juicy Joint Collagen across key Amazon customer touchpoints to maximise launch visibility.</li>
+    </ul>
+
+    <div id="comments-s02"></div>
+  </div>
+</div>
+
+<!-- S03 — GROWTH AREA 2 -->
+<div class="section" id="s03">
+  <div class="content">
+    <div class="section-header">
+      <span class="section-title"><span class="accent-red">Growth Area 2:</span> Expand Non-Branded Customer Acquisition</span>
+    </div>
+
+    <p>With a strong branded presence now established, the biggest opportunity is expanding visibility across high-intent non-branded searches.</p>
+
+    <div class="sub-heading">SEO</div>
+    <ul class="bullet-list">
+      <li>Continue expanding visibility across high-intent non-branded search terms.</li>
+      <li>Prioritise mobility, joint support, inflammation and ingredient-focused keyword clusters.</li>
+      <li>Continue improving search visibility through ongoing optimisation and content expansion.</li>
+    </ul>
+
+    <div class="sub-heading">Advertising</div>
+
+    <div class="red-label">Where We Are</div>
+    <table class="insight-table">
+      <tr><td>30-Day Sales</td><td>$70.6K</td></tr>
+      <tr><td>30-Day Ad Spend</td><td>$8.6K</td></tr>
+      <tr><td>ACOS</td><td>12.2%</td></tr>
+      <tr><td>TACOS</td><td>3.25%</td></tr>
+    </table>
+    <p>Advertising is performing well. Efficiency is strong and there is real room to invest further.</p>
+    <p>Most of that efficiency currently comes from branded search, where shoppers are already looking for Juicy Joint. That traffic is valuable and we will keep defending it, but it doesn't grow the customer base. Growth in Q3 comes from reaching people who don't know the brand yet.</p>
+
+    <div class="red-label">The Q3 Direction</div>
+
+    <div class="phase-box">
+      <div class="phase-num-wrap"><div class="phase-badge">1</div></div>
+      <div class="phase-content">
+        <div class="phase-title">Shift investment toward new customer acquisition</div>
+        <p>Non branded advertising is already profitable against our margins and improving as we invest more into it. Q3 focuses on scaling this deliberately and in stages, with efficiency checkpoints along the way.</p>
+      </div>
+    </div>
+
+    <div class="phase-box">
+      <div class="phase-num-wrap"><div class="phase-badge">2</div></div>
+      <div class="phase-content">
+        <div class="phase-title">Tighten before we scale</div>
+        <p>Before increasing spend, we're cleaning up where the budget isn't working, removing search terms that attract the wrong shoppers (topical creams, rubs, unrelated supplements) and restructuring the weaker campaigns.</p>
+      </div>
+    </div>
+
+    <div class="phase-box">
+      <div class="phase-num-wrap"><div class="phase-badge">3</div></div>
+      <div class="phase-content">
+        <div class="phase-title">Double down on what's already converting</div>
+        <p>We've identified a clear set of non branded search terms already producing sales. These move into dedicated, tightly controlled campaigns so we can scale them with confidence rather than leaving them buried in broader discovery.</p>
+      </div>
+    </div>
+
+    <div class="phase-box">
+      <div class="phase-num-wrap"><div class="phase-badge">4</div></div>
+      <div class="phase-content">
+        <div class="phase-title">Expand into under used ad formats</div>
+        <p>Product targeting placements are currently our highest returning format and we can expand them, alongside Sponsored Display, to reach shoppers while they're comparing competitor products. Moreover, we'll push SB ads for more visibility.</p>
+      </div>
+    </div>
+
+    <div class="phase-box">
+      <div class="phase-num-wrap"><div class="phase-badge">5</div></div>
+      <div class="phase-content">
+        <div class="phase-title">Support the Juicy Joint Collagen launch</div>
+        <p>Collagen gets its own dedicated advertising budget so it doesn't compete with the Extract. Launch advertising will prioritise visibility and early sales velocity first, then shift toward efficiency once the listing establishes traction, including cross selling to existing Juicy Joint customers.</p>
+      </div>
+    </div>
+
+    <div class="sub-heading">Creator Connections</div>
+    <p>Launch Creator Connections focused on educating customers through authentic, experience-driven content.</p>
+    <p>Content should reinforce:</p>
+    <ul class="bullet-list">
+      <li>Long-term mobility support.</li>
+      <li>Daily routine integration.</li>
+      <li>Setting realistic expectations.</li>
+      <li>The 90-day protocol.</li>
+      <li>Juicy Joint Extract and Juicy Joint Collagen as complementary solutions.</li>
+    </ul>
+
+    <div id="comments-s03"></div>
+  </div>
+</div>
+
+<!-- S04 — GROWTH AREA 3 -->
+<div class="section" id="s04">
+  <div class="content">
+    <div class="section-header">
+      <span class="section-title"><span class="accent-red">Growth Area 3:</span> Increase Customer Lifetime Value</span>
+    </div>
+
+    <p>Plants Basically has built a strong long-term customer journey around the 90-day protocol. Q3 should focus on increasing customer lifetime value by encouraging long-term product adoption, growing recurring purchases and expanding the product portfolio.</p>
+
+    <div class="sub-heading">90-Day Protocol</div>
+    <ul class="bullet-list">
+      <li>Continue reinforcing the 90-day protocol across the entire Amazon ecosystem.</li>
+      <li>Position consistency and long-term joint health as the core customer message.</li>
+    </ul>
+
+    <div class="sub-heading">3-Pack Strategy</div>
+    <ul class="bullet-list">
+      <li>Reinstate the 3-pack ASIN as the preferred purchase option.</li>
+      <li>While reinstatement is in progress, evaluate temporary multi-unit promotions to encourage larger first purchases.</li>
+    </ul>
+    <p>Examples:</p>
+    <ul class="bullet-list">
+      <li>Buy 2, Save 5%</li>
+      <li>Buy 3, Save 10%</li>
+    </ul>
+
+    <div class="sub-heading">Subscribe &amp; Save</div>
+    <ul class="bullet-list">
+      <li>Continue growing Subscribe &amp; Save adoption across the customer journey.</li>
+      <li>Current performance is strong and no major strategic changes are recommended.</li>
+      <li>Continue positioning Subscribe &amp; Save as the easiest way to stay consistent with the 90-day protocol.</li>
+    </ul>
+
+    <div class="sub-heading">Bundle Strategy</div>
+    <ul class="bullet-list">
+      <li>Launch a Juicy Joint + Juicy Joint Collagen bundle once Juicy Joint Collagen has established initial sales and review volume.</li>
+      <li>Consider both physical and virtual bundles, with a physical bundle as the preferred option.</li>
+    </ul>
+
+    <div id="comments-s04"></div>
+  </div>
+</div>
+
+<!-- S05 — ROADMAP -->
+<div class="section" id="s05">
+  <div class="content">
+    <div class="section-header">
+      <span class="section-title">Roadmap</span>
+    </div>
+
+    <div class="tl" id="rmtl">
+      <div class="tl-spine"></div>
+      <div class="tl-fill" id="rmfill"></div>
+
+      <div class="tl-ph">
+        <div class="tl-phase-hdr"><div class="tl-phase-rule"></div><div class="tl-phase-pill"><span class="tl-phase-num">30</span><span class="tl-phase-lbl">Days</span></div><div class="tl-phase-rule"></div></div>
+
+        <div class="tl-item l"><div class="tl-half"><div class="tl-card"><div class="tl-action">Launch Juicy Joint Collagen and supporting Amazon assets</div><div class="tl-goal">Expand the product catalog</div></div></div><div class="tl-dot-wrap"><div class="tl-dot"></div></div></div>
+        <div class="tl-item r"><div class="tl-half"><div class="tl-card"><div class="tl-action">Launch Creator Connections for Juicy Joint Extract</div><div class="tl-goal">Expand non-branded customer acquisition</div></div></div><div class="tl-dot-wrap"><div class="tl-dot"></div></div></div>
+        <div class="tl-item l"><div class="tl-half"><div class="tl-card"><div class="tl-action">Continue efforts to reinstate the 3-pack ASIN</div><div class="tl-goal">Increase customer lifetime value</div></div></div><div class="tl-dot-wrap"><div class="tl-dot"></div></div></div>
+      </div>
+
+      <div class="tl-ph">
+        <div class="tl-phase-hdr"><div class="tl-phase-rule"></div><div class="tl-phase-pill"><span class="tl-phase-num">60</span><span class="tl-phase-lbl">Days</span></div><div class="tl-phase-rule"></div></div>
+
+        <div class="tl-item r"><div class="tl-half"><div class="tl-card"><div class="tl-action">Expand Creator Connections to include Juicy Joint Collagen</div><div class="tl-goal">Expand the product catalog</div></div></div><div class="tl-dot-wrap"><div class="tl-dot"></div></div></div>
+        <div class="tl-item l"><div class="tl-half"><div class="tl-card"><div class="tl-action">Continue expanding non-branded customer acquisition through SEO and advertising</div><div class="tl-goal">Expand non-branded customer acquisition</div></div></div><div class="tl-dot-wrap"><div class="tl-dot"></div></div></div>
+        <div class="tl-item r"><div class="tl-half"><div class="tl-card"><div class="tl-action">Strengthen cross-selling across the Amazon ecosystem</div><div class="tl-goal">Increase customer lifetime value</div></div></div><div class="tl-dot-wrap"><div class="tl-dot"></div></div></div>
+        <div class="tl-item l"><div class="tl-half"><div class="tl-card"><div class="tl-action">Continue scaling Juicy Joint Collagen</div><div class="tl-goal">Expand the product catalog</div></div></div><div class="tl-dot-wrap"><div class="tl-dot"></div></div></div>
+      </div>
+
+      <div class="tl-ph">
+        <div class="tl-phase-hdr"><div class="tl-phase-rule"></div><div class="tl-phase-pill"><span class="tl-phase-num">90</span><span class="tl-phase-lbl">Days</span></div><div class="tl-phase-rule"></div></div>
+
+        <div class="tl-item r"><div class="tl-half"><div class="tl-card"><div class="tl-action">Launch the Juicy Joint + Juicy Joint Collagen bundle</div><div class="tl-goal">Increase customer lifetime value</div></div></div><div class="tl-dot-wrap"><div class="tl-dot"></div></div></div>
+        <div class="tl-item l"><div class="tl-half"><div class="tl-card"><div class="tl-action">Scale Creator Connections across the product portfolio</div><div class="tl-goal">Expand the product catalog</div></div></div><div class="tl-dot-wrap"><div class="tl-dot"></div></div></div>
+        <div class="tl-item r"><div class="tl-half"><div class="tl-card"><div class="tl-action">Continue expanding non-branded customer acquisition</div><div class="tl-goal">Expand non-branded customer acquisition</div></div></div><div class="tl-dot-wrap"><div class="tl-dot"></div></div></div>
+        <div class="tl-item l"><div class="tl-half"><div class="tl-card"><div class="tl-action">Begin Q4 planning</div><div class="tl-goal">Set up the next quarter's strategy</div></div></div><div class="tl-dot-wrap"><div class="tl-dot"></div></div></div>
+      </div>
+    </div>
+
+    <script>
+    (function(){
+      const cards=document.querySelectorAll('#rmtl .tl-card');
+      const fill=document.getElementById('rmfill');
+      const tl=document.getElementById('rmtl');
+      function revealCards(){
+        cards.forEach(c=>{
+          const rect=c.getBoundingClientRect();
+          if(rect.top<window.innerHeight*0.9) c.classList.add('in');
+        });
+        const tlRect=tl.getBoundingClientRect();
+        const scrolled=Math.max(0,-tlRect.top);
+        const pct=Math.min(1,scrolled/(tl.offsetHeight-window.innerHeight*0.5));
+        fill.style.height=(pct*tl.offsetHeight)+'px';
+      }
+      window.addEventListener('scroll',revealCards);
+      setTimeout(()=>{
+        cards.forEach((c,i)=>setTimeout(()=>c.classList.add('in'),i*60));
+        fill.style.height=tl.offsetHeight+'px';
+      },300);
+    })();
+    </script>
+
+    <div id="comments-s05"></div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div style="text-align:center;width:100%;">
+    <div style="font-family:'Barlow Condensed',sans-serif;font-size:clamp(1.8rem,5vw,3rem);font-weight:900;text-transform:uppercase;letter-spacing:.06em;color:var(--red);margin-bottom:.6rem;">We Make Good Brands Go Bad</div>
+    <div style="font-family:'Barlow Condensed',sans-serif;font-size:.85rem;font-weight:700;letter-spacing:.25em;text-transform:uppercase;color:var(--grey);">BAD Marketing &nbsp;·&nbsp; Amazon Department</div>
+  </div>
+</footer>
+
+<script>
+  function toggleMenu(){
+    document.getElementById('navMobile').classList.toggle('open');
+  }
+
+  // Progress bar
+  window.addEventListener('scroll',()=>{
+    const d=document.documentElement;
+    const pct=(d.scrollTop/(d.scrollHeight-d.clientHeight));
+    document.getElementById('progress').style.transform='scaleX('+pct+')';
+  });
+
+  // Section fade-in
+  const sections=document.querySelectorAll('.section');
+  const sectionObs=new IntersectionObserver((entries)=>{
+    entries.forEach(e=>{if(e.isIntersecting) e.target.classList.add('visible');});
+  },{threshold:0.08});
+  sections.forEach(s=>sectionObs.observe(s));
+
+  const SUPABASE_URL='https://zbcqdcwibbuyfmytfngn.supabase.co';
+  const SUPABASE_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpiY3FkY3dpYmJ1eWZteXRmbmduIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIyOTgyNTEsImV4cCI6MjA5Nzg3NDI1MX0.gXJna_dG08OVNyQy6VyakhJ7ays93ibLlWCDrS6W1RM';
+  const DOC_PREFIX='plants-basically-q3-2026';
+
+  const SECTIONS={
+    's01':'01 · Strategic Focus & Q2 Summary',
+    's02':'02 · Growth Area 1: Expand the Product Catalog',
+    's03':'03 · Growth Area 2: Expand Non-Branded Customer Acquisition',
+    's04':'04 · Growth Area 3: Increase Customer Lifetime Value',
+    's05':'05 · Roadmap'
+  };
+
+  async function fetchComments(){
+    try{
+      const ids=Object.keys(SECTIONS).map(s=>`${DOC_PREFIX}-${s}`);
+      const r=await fetch(
+        `${SUPABASE_URL}/rest/v1/comments?section_id=in.(${ids.map(s=>`"${s}"`).join(',')})&order=created_at.asc`,
+        {headers:{'apikey':SUPABASE_KEY,'Authorization':`Bearer ${SUPABASE_KEY}`}}
+      );
+      return await r.json();
+    }catch(e){return[];}
+  }
+
+  async function saveComment(sectionId,name,body){
+    const r=await fetch(`${SUPABASE_URL}/rest/v1/comments`,{
+      method:'POST',
+      headers:{
+        'apikey':SUPABASE_KEY,
+        'Authorization':`Bearer ${SUPABASE_KEY}`,
+        'Content-Type':'application/json',
+        'Prefer':'return=representation'
+      },
+      body:JSON.stringify({section_id:`${DOC_PREFIX}-${sectionId}`,name:name||'Anonymous',body})
+    });
+    if(!r.ok) throw new Error('Failed to save');
+    return await fetchComments();
+  }
+
+  function formatDate(iso){
+    const d=new Date(iso);
+    return d.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})
+      +' · '+d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+  }
+
+  function escHtml(s){
+    return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  }
+
+  function renderSection(id,comments){
+    const container=document.getElementById('comments-'+id);
+    if(!container) return;
+    const fullId=`${DOC_PREFIX}-${id}`;
+    const sectionComments=comments.filter(c=>c.section_id===fullId);
+    const count=sectionComments.length;
+    container.innerHTML=`
+      <button class="section-comment-btn ${count>0?'has-comments':''}" onclick="togglePanel('${id}')">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="flex-shrink:0"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        ${count>0?count+' comment'+(count>1?'s':''):'Add comment'}
+        <span class="cb-count">${count}</span>
+      </button>
+      <div class="comment-panel ${count>0?'open':''}" id="panel-${id}">
+        <div class="comment-panel-inner">
+          <div class="comment-thread" id="thread-${id}">
+            ${count===0?'<p class="no-comments">No comments yet on this section.</p>':
+              sectionComments.map(c=>`
+                <div class="comment-item">
+                  <div class="comment-item-header">
+                    <span class="comment-item-name">${escHtml(c.name||'Anonymous')}</span>
+                    <span class="comment-item-time">${formatDate(c.created_at)}</span>
+                  </div>
+                  <p class="comment-item-text">${escHtml(c.body)}</p>
+                </div>`).join('')}
+          </div>
+          <div class="comment-form">
+            <textarea id="txt-${id}" rows="2" placeholder="Write a comment or question on this section..."></textarea>
+            <div class="comment-form-row">
+              <input type="text" id="name-${id}" placeholder="Your name (optional)">
+              <button class="comment-post-btn" id="btn-${id}" onclick="postComment('${id}')">Post</button>
+            </div>
+            <div class="comment-status" id="status-${id}"></div>
+          </div>
+        </div>
+      </div>`;
+  }
+
+  function togglePanel(id){
+    const panel=document.getElementById('panel-'+id);
+    panel.classList.toggle('open');
+    if(panel.classList.contains('open')){
+      setTimeout(()=>{const t=document.getElementById('txt-'+id);if(t)t.focus();},50);
+    }
+  }
+
+  async function postComment(id){
+    const txt=document.getElementById('txt-'+id);
+    const nameEl=document.getElementById('name-'+id);
+    const btn=document.getElementById('btn-'+id);
+    const status=document.getElementById('status-'+id);
+    const body=txt.value.trim();
+    if(!body){status.textContent='Please write something first.';status.style.color='#cc1100';return;}
+    btn.disabled=true;status.textContent='Posting...';status.style.color='#8a8a8a';
+    try{
+      const comments=await saveComment(id,nameEl.value.trim(),body);
+      txt.value='';nameEl.value='';
+      status.textContent='Posted ✓';status.style.color='#2a7a2a';
+      setTimeout(()=>{status.textContent='';},3000);
+      Object.keys(SECTIONS).forEach(sid=>renderSection(sid,comments));
+      setTimeout(()=>{const p=document.getElementById('panel-'+id);if(p)p.classList.add('open');},50);
+    }catch(e){
+      status.textContent='Failed to post. Please try again.';status.style.color='#cc1100';
+    }
+    btn.disabled=false;
+  }
+
+  async function init(){
+    const comments=await fetchComments();
+    Object.keys(SECTIONS).forEach(id=>renderSection(id,comments));
+    setTimeout(()=>{
+      Object.keys(SECTIONS).forEach(id=>{
+        const panel=document.getElementById('panel-'+id);
+        const hasComments=comments.some(c=>c.section_id===`${DOC_PREFIX}-${id}`);
+        if(panel&&hasComments) panel.classList.add('open');
+      });
+    },200);
+  }
+
+  init();
+</script>
+</body>
+</html>
